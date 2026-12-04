@@ -7,70 +7,79 @@
 <title>Painel de Ofertas</title>
 <style>
   :root {
-    --bg: #f6f5f1; --card: #ffffff; --ink: #1c1b18; --muted: #6d6a62; --line: #e6e3db;
-    --yes: #0f8a4b; --yes-bg: #e5f4ec; --no: #c23b2a; --no-bg: #fbe9e6;
-    --accent: #f5c400; --chip: #f0ede5;
+    --bg: #f6f5f1; --ink: #1c1b18; --muted: #6d6a62; --line: #e6e3db; --chip: #ece9e1; --panel: #ffffff;
+    --chat: #efeae2; --bubble: #d9fdd3; --bubble-ink: #111b21; --bubble-meta: #667781; --link: #027eb5;
+    --yes: #0f8a4b; --no: #c23b2a; --no-bg: #fbe9e6; --accent: #f5c400; --blue: #1f6feb;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #141412; --card: #1e1d1a; --ink: #f0eee8; --muted: #a29e93; --line: #2f2d29;
-      --yes: #4cc488; --yes-bg: #173225; --no: #f07b6b; --no-bg: #3a1c17; --chip: #2a2925;
+      --bg: #111b21; --ink: #e9edef; --muted: #8696a0; --line: #2a3942; --chip: #202c33; --panel: #182229;
+      --chat: #0b141a; --bubble: #005c4b; --bubble-ink: #e9edef; --bubble-meta: #b5d3cb; --link: #53bdeb;
+      --yes: #2fb675; --no: #f07b6b; --no-bg: #3a1c17; --blue: #4c9bff;
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  header { position: sticky; top: 0; z-index: 2; background: var(--bg);
-    border-bottom: 1px solid var(--line); padding: 14px 16px 0; }
-  .top { display: flex; align-items: center; justify-content: space-between; max-width: 720px; margin: 0 auto; }
-  h1 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; }
-  h1 .tag { background: var(--accent); color: #1c1b18; font-size: 11px; font-weight: 700;
-    padding: 2px 6px; border-radius: 4px; letter-spacing: .04em; }
-  .icon-btn { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 8px;
-    padding: 6px 10px; font-size: 13px; cursor: pointer; }
-  nav { display: flex; max-width: 720px; margin: 10px auto 0; }
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 14px 16px 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 0; }
+  h1 .tag { background: var(--accent); color: #1c1b18; font-size: 11px; font-weight: 700; padding: 2px 6px;
+    border-radius: 4px; letter-spacing: .04em; vertical-align: 2px; margin-left: 6px; }
+  .icon-btn { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  nav { display: flex; max-width: 560px; margin: 10px auto 0; }
   nav button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted);
     padding: 10px 4px; font-size: 14px; font-weight: 600; cursor: pointer; }
   nav button.on { color: var(--ink); border-bottom-color: var(--ink); }
-  nav .n { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px;
-    background: var(--chip); font-size: 12px; }
-  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+  nav .n { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: var(--chip); font-size: 12px; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px; }
   .msg { color: var(--muted); text-align: center; padding: 40px 8px; }
   .banner { background: var(--chip); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
-  .row { display: flex; gap: 14px; padding: 14px; }
-  .img { width: 112px; height: 112px; flex: none; border-radius: 10px; background: #fff; object-fit: contain; border: 1px solid var(--line); }
-  .info { min-width: 0; flex: 1; }
-  .title { font-weight: 650; font-size: 16px; margin: 0 0 4px; }
-  .seller { color: var(--muted); font-size: 13px; }
-  .seller b { color: var(--ink); }
-  .meta { font-size: 13px; margin-top: 4px; }
-  .old { color: var(--muted); text-decoration: line-through; font-size: 13px; margin-top: 8px; }
-  .price { font-size: 22px; font-weight: 750; }
-  .off { color: var(--yes); font-weight: 700; font-size: 13px; margin-left: 6px; }
-  .extra { color: var(--muted); font-size: 13px; }
-  .foot { border-top: 1px solid var(--line); padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .foot a { color: var(--ink); font-size: 13px; }
-  .when { color: var(--muted); font-size: 12px; margin-left: auto; }
-  .actions { display: flex; gap: 10px; padding: 0 14px 14px; }
-  .actions button { flex: 1; border: 0; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
-  .yes { background: var(--yes); color: #fff; }
-  .no { background: var(--no-bg); color: var(--no); }
-  .undo { background: var(--chip); color: var(--ink); font-weight: 600 !important; }
+
+  /* Oferta = conversa do WhatsApp */
+  .oferta { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 18px; background: var(--panel); }
+  .chat { background: var(--chat); padding: 14px 12px 12px; display: flex; justify-content: flex-end; }
+  .bubble { background: var(--bubble); color: var(--bubble-ink); border-radius: 8px 0 8px 8px; padding: 4px 4px 6px;
+    max-width: 330px; width: 100%; position: relative; box-shadow: 0 1px .5px rgba(11,20,26,.13);
+    font: 14.2px/19px "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bubble::after { content: ""; position: absolute; top: 0; right: -8px; border-top: 0 solid transparent;
+    border-left: 8px solid var(--bubble); border-bottom: 10px solid transparent; }
+  .bubble img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border-radius: 6px; }
+  .caption { padding: 6px 6px 0; white-space: pre-wrap; word-wrap: break-word; }
+  .caption a { color: var(--link); text-decoration: none; }
+  .caption a:hover { text-decoration: underline; }
+  .meta { text-align: right; font-size: 11px; color: var(--bubble-meta); padding: 2px 6px 0; }
+
+  .status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px 0; font-size: 13px; color: var(--muted); }
+  .pill { font-weight: 700; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+  .pill.sim { background: rgba(47,182,117,.15); color: var(--yes); }
+  .pill.nao { background: var(--no-bg); color: var(--no); }
+  .pill.pub { background: rgba(31,111,235,.14); color: var(--blue); }
+
+  .actions { display: flex; gap: 10px; padding: 12px 14px 14px; flex-wrap: wrap; }
+  .actions button { flex: 1 1 0; min-width: 0; border: 0; border-radius: 10px; padding: 13px 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .b-yes { background: var(--yes); color: #fff; }
+  .b-no { background: var(--no-bg); color: var(--no); }
+  .b-now { background: var(--yes); color: #fff; }
+  .b-sched { background: var(--blue); color: #fff; }
+  .b-ghost { background: var(--chip); color: var(--ink); font-weight: 600 !important; }
   .actions button:disabled { opacity: .5; cursor: wait; }
-  .badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
-  .badge.sim { background: var(--yes-bg); color: var(--yes); }
-  .badge.nao { background: var(--no-bg); color: var(--no); }
+  .step-title { width: 100%; font-size: 13px; color: var(--muted); margin: 0 0 -2px; }
+  .fields { display: flex; gap: 10px; width: 100%; }
+  .fields label { flex: 1; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .fields input { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px; width: 100%; color-scheme: light dark; }
+  .err { width: 100%; color: var(--no); font-size: 13px; margin: -4px 0 0; }
+
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg);
     padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); }
   .toast.show { opacity: 1; }
-  @media (max-width: 420px) { .img { width: 88px; height: 88px; } .price { font-size: 20px; } }
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <h1>Painel de Ofertas <span class="tag">POC</span></h1>
+    <h1>Painel de Ofertas<span class="tag">POC</span></h1>
     <button class="icon-btn" id="refresh" title="Atualizar">↻ Atualizar</button>
   </div>
   <nav id="tabs">
@@ -87,61 +96,99 @@
 (function () {
   var API = (window.PAINEL_CONFIG && window.PAINEL_CONFIG.API_URL) || '';
   var EXEMPLO = [{
-    id: 'exemplo', status: 'pendente', decidido_em: '', produto: 'Jogo de Jantar 10 Peças Ryo Maresia',
-    vendedor: 'Oxford', loja_oficial: 'sim', estrelas: '4.9', vendas: '+1000', preco_pix: '254.91',
-    preco_anterior: '329.89', desconto_pct: '22', parcelamento: 'R$ 299,90 em 6x sem juros',
-    preco_cupom: '237.91', frete: 'Frete grátis', link: 'https://meli.la/1Vs4Y8F',
-    imagem: 'https://http2.mlstatic.com/D_NQ_NP_956800-MLA105087248712_012026-P.webp'
+    id: 'exemplo', criado_em: '2026-12-04 15:00', status: 'pendente', decidido_em: '', agendado_para: '', publicado_em: '',
+    imagem: 'https://http2.mlstatic.com/D_NQ_NP_956800-MLA105087248712_012026-P.webp',
+    mensagem: '🔥 *OFERTA DO DIA* 🔥\n\n🍽️ *Jogo de Jantar 10 Peças Ryo Maresia*\n\n🏪 Vendido por *Oxford* (Loja oficial ✅)\n⭐ 4.9 · +1000 vendidos\n\n~R$ 329,89~ 💰 *R$ 254,91 no Pix* (22% OFF)\n💳 ou R$ 299,90 em 6x sem juros\n🎟️ R$ 237,91 com cupom\n🚚 Frete grátis\n\n🛒 Compre aqui: https://meli.la/1Vs4Y8F\n\n_Preço e estoque podem mudar a qualquer momento. Confira no site antes de comprar._'
   }];
+  var ERROS = {
+    chave_invalida: 'chave de acesso inválida', agendamento_invalido: 'data/hora inválida',
+    agendamento_no_passado: 'esse horário já passou', oferta_ja_publicada: 'essa oferta já foi publicada',
+    oferta_nao_encontrada: 'oferta não encontrada'
+  };
   var ofertas = [];
+  var etapa = {};            // id -> 'escolher' | 'agendar' (passos locais depois do "Sim")
   var aba = 'pendente';
   try { aba = localStorage.getItem('painel_aba') || 'pendente'; } catch (e) {}
 
   var $ = function (id) { return document.getElementById(id); };
-
-  function brl(v) {
-    if (v === '' || v == null) return '';
-    var n = Number(String(v).replace(/[^\d.,-]/g, '').replace(',', '.'));
-    return isNaN(n) ? String(v) : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : '#'; }
+  function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : ''; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtData(s) { // "2026-12-05 09:30" -> "05/12 às 09:30"
+    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(s || '');
+    return m ? m[3] + '/' + m[2] + ' às ' + m[4] : (s || '');
+  }
   function toast(t) {
     var el = $('toast'); el.textContent = t; el.classList.add('show');
-    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 2800);
   }
   function getToken() { try { return localStorage.getItem('painel_token') || ''; } catch (e) { return ''; } }
   function setToken(t) { try { localStorage.setItem('painel_token', t); } catch (e) {} }
 
-  function card(o) {
-    var vendas = String(o.vendas || '');
-    if (vendas && vendas.charAt(0) !== '+') vendas = '+' + vendas;
-    var h = '<article class="card" data-id="' + esc(o.id) + '"><div class="row">' +
-      '<img class="img" loading="lazy" alt="" src="' + esc(safeUrl(o.imagem)) + '">' +
-      '<div class="info"><p class="title">' + esc(o.produto) + '</p>' +
-      '<div class="seller">Vendido por <b>' + esc(o.vendedor || '—') + '</b>' +
-        (o.loja_oficial === 'sim' ? ' · Loja oficial ✅' : '') + '</div>' +
-      '<div class="meta">⭐ ' + esc(o.estrelas || '—') + (vendas ? ' · ' + esc(vendas) + ' vendidos' : '') + '</div>' +
-      (o.preco_anterior ? '<div class="old">' + brl(o.preco_anterior) + '</div>' : '') +
-      '<div><span class="price">' + brl(o.preco_pix) + '</span><span class="extra"> no Pix</span>' +
-        (o.desconto_pct ? '<span class="off">' + esc(o.desconto_pct) + '% OFF</span>' : '') + '</div>' +
-      (o.parcelamento ? '<div class="extra">💳 ou ' + esc(o.parcelamento) + '</div>' : '') +
-      (o.preco_cupom ? '<div class="extra">🎟️ ' + brl(o.preco_cupom) + ' com cupom</div>' : '') +
-      (o.frete ? '<div class="extra">🚚 ' + esc(o.frete) + '</div>' : '') +
-      '</div></div>' +
-      '<div class="foot"><a href="' + esc(safeUrl(o.link)) + '" target="_blank" rel="noopener">Abrir no Mercado Livre ↗</a>' +
-        (o.status !== 'pendente' ? '<span class="badge ' + esc(o.status) + '">' + (o.status === 'sim' ? 'SIM' : 'NÃO') + '</span>' : '') +
-        (o.decidido_em ? '<span class="when">' + esc(o.decidido_em) + '</span>' : '') + '</div>';
-    if (o.status === 'pendente') {
-      h += '<div class="actions"><button class="no" data-set="nao">✕ Não</button><button class="yes" data-set="sim">✓ Sim</button></div>';
-    } else {
-      h += '<div class="actions"><button class="undo" data-set="pendente">Voltar para pendentes</button></div>';
+  // Formatação do WhatsApp: *negrito*, _itálico_, ~tachado~, ```mono```, links.
+  function whatsapp(texto) {
+    var h = esc(texto);
+    h = h.replace(/```([\s\S]+?)```/g, '<code>$1</code>');
+    h = h.replace(/(^|[\s(])\*(?!\s)([^*\n]+?)\*(?=$|[\s.,!?:;)])/gm, '$1<b>$2</b>');
+    h = h.replace(/(^|[\s(])_(?!\s)([^_\n]+?)_(?=$|[\s.,!?:;)])/gm, '$1<i>$2</i>');
+    h = h.replace(/(^|[\s(])~(?!\s)([^~\n]+?)~(?=$|[\s.,!?:;)])/gm, '$1<s>$2</s>');
+    h = h.replace(/https:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; });
+    return h;
+  }
+
+  function agoraLocal() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function sugestaoAgendamento() { // próxima meia hora, com pelo menos 15 min de folga
+    var d = new Date(Date.now() + 15 * 60000);
+    d.setSeconds(0, 0); d.setMinutes(d.getMinutes() <= 30 ? 30 : 60);
+    return { dia: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), hora: pad(d.getHours()) + ':' + pad(d.getMinutes()) };
+  }
+
+  function acoes(o) {
+    if (o.publicado_em) return '';
+    var passo = etapa[o.id];
+    if (o.status === 'pendente' && !passo) {
+      return '<div class="actions"><button class="b-no" data-act="nao">✕ Não</button><button class="b-yes" data-act="sim">✓ Sim</button></div>';
     }
-    return h + '</article>';
+    if (o.status === 'pendente' && passo === 'escolher') {
+      return '<div class="actions"><p class="step-title">Quando publicar no grupo?</p>' +
+        '<button class="b-ghost" data-act="cancelar">Cancelar</button>' +
+        '<button class="b-now" data-act="agora">Enviar agora</button>' +
+        '<button class="b-sched" data-act="agendar">Agendar</button></div>';
+    }
+    if (o.status === 'pendente' && passo === 'agendar') {
+      var s = sugestaoAgendamento();
+      return '<div class="actions"><p class="step-title">Agendar publicação</p>' +
+        '<div class="fields"><label>Dia<input type="date" name="dia" value="' + s.dia + '" min="' + agoraLocal().slice(0, 10) + '"></label>' +
+        '<label>Hora<input type="time" name="hora" value="' + s.hora + '" step="300"></label></div>' +
+        '<p class="err" hidden></p>' +
+        '<button class="b-ghost" data-act="cancelar">Cancelar</button>' +
+        '<button class="b-sched" data-act="confirmar">Confirmar agendamento</button></div>';
+    }
+    return '<div class="actions"><button class="b-ghost" data-act="voltar">Voltar para pendentes</button></div>';
+  }
+
+  function linhaStatus(o) {
+    if (o.status === 'pendente') return '';
+    var h = '<div class="status">';
+    if (o.status === 'nao') h += '<span class="pill nao">NÃO</span> decidido ' + esc(fmtData(o.decidido_em));
+    else if (o.publicado_em) h += '<span class="pill pub">PUBLICADA</span> ' + esc(fmtData(o.publicado_em));
+    else h += '<span class="pill sim">SIM</span> 📅 envio ' + esc(fmtData(o.agendado_para));
+    return h + '</div>';
+  }
+
+  function card(o) {
+    var img = safeUrl(o.imagem);
+    var hora = (o.agendado_para || o.criado_em || '').slice(11, 16);
+    return '<article class="oferta" data-id="' + esc(o.id) + '">' +
+      '<div class="chat"><div class="bubble">' +
+        (img ? '<img loading="lazy" alt="" src="' + esc(img) + '">' : '') +
+        '<div class="caption">' + whatsapp(o.mensagem || '') + '</div>' +
+        '<div class="meta">' + esc(hora) + '</div>' +
+      '</div></div>' + linhaStatus(o) + acoes(o) + '</article>';
   }
 
   function render() {
@@ -152,66 +199,86 @@
       b.classList.toggle('on', b.getAttribute('data-tab') === aba);
     });
     var lista = ofertas.filter(function (o) { return o.status === aba; });
-    var html = API ? '' : '<div class="banner">Modo demonstração: a API do Apps Script ainda não foi configurada em <code>config.js</code>. As decisões não são salvas.</div>';
+    if (aba === 'sim') lista.sort(function (a, b) { return (a.agendado_para || '') < (b.agendado_para || '') ? -1 : 1; });
+    var html = API ? '' : '<div class="banner">Modo demonstração: a API do Apps Script ainda não foi configurada. As decisões não são salvas.</div>';
     html += lista.length ? lista.map(card).join('') :
       '<p class="msg">' + (aba === 'pendente' ? 'Nenhuma oferta esperando decisão 🎉' : 'Nada por aqui ainda.') + '</p>';
     $('main').innerHTML = html;
   }
 
   function carregar() {
-    if (!API) { ofertas = EXEMPLO.slice(); render(); return; }
+    etapa = {};
+    if (!API) { ofertas = EXEMPLO.map(function (o) { return Object.assign({}, o); }); render(); return; }
     $('main').innerHTML = '<p class="msg">Carregando…</p>';
     fetch(API + '?action=list&_=' + Date.now())
       .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d.ok) throw new Error(d.erro || 'erro');
-        ofertas = d.ofertas; render();
-      })
+      .then(function (d) { if (!d.ok) throw new Error(d.erro || 'erro'); ofertas = d.ofertas; render(); })
       .catch(function (e) { $('main').innerHTML = '<p class="msg">Não consegui carregar as ofertas (' + esc(e.message) + ').</p>'; });
   }
 
-  function decidir(id, status, btns) {
-    var o = ofertas.filter(function (x) { return x.id === id; })[0];
-    if (!o) return;
+  function salvar(o, status, agendado, botoes) {
+    var msgOk = status === 'nao' ? '✕ Marcada como NÃO' : status === 'pendente' ? 'Voltou para pendentes' :
+      agendado === 'agora' ? '✓ Aprovada: envio imediato' : '📅 Agendada para ' + fmtData(agendado);
     if (!API) {
-      o.status = status; o.decidido_em = status === 'pendente' ? '' : new Date().toLocaleString('pt-BR');
-      render(); toast('Demonstração: decisão não foi salva'); return;
+      var agora = agoraLocal();
+      o.status = status; o.decidido_em = status === 'pendente' ? '' : agora;
+      o.agendado_para = status === 'sim' ? (agendado === 'agora' ? agora : agendado) : '';
+      delete etapa[o.id]; render(); toast(msgOk + ' (demonstração, não salvo)'); return;
     }
-    btns.forEach(function (b) { b.disabled = true; });
+    botoes.forEach(function (b) { b.disabled = true; });
     var enviar = function (token) {
       return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ token: token, id: id, status: status }) }).then(function (r) { return r.json(); });
+        body: JSON.stringify({ token: token, id: o.id, status: status, agendado_para: agendado || '' }) })
+        .then(function (r) { return r.json(); });
     };
     enviar(getToken()).then(function (d) {
       if (d.erro === 'chave_invalida') {
         var t = prompt('Chave de acesso do painel:');
         if (!t) throw new Error('sem chave');
-        setToken(t.trim());
-        return enviar(t.trim());
+        setToken(t.trim()); return enviar(t.trim());
       }
       return d;
     }).then(function (d) {
-      if (!d.ok) throw new Error(d.erro || 'erro');
+      if (!d.ok) throw new Error(ERROS[d.erro] || d.erro || 'erro');
       for (var k in d.oferta) o[k] = d.oferta[k];
-      render();
-      toast(status === 'sim' ? '✓ Marcada como SIM' : status === 'nao' ? '✕ Marcada como NÃO' : 'Voltou para pendentes');
+      delete etapa[o.id]; render(); toast(msgOk);
     }).catch(function (e) {
-      btns.forEach(function (b) { b.disabled = false; });
+      botoes.forEach(function (b) { b.disabled = false; });
       toast('Não salvou: ' + e.message);
     });
   }
 
   $('tabs').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    aba = b.getAttribute('data-tab');
+    aba = b.getAttribute('data-tab'); etapa = {};
     try { localStorage.setItem('painel_aba', aba); } catch (er) {}
     render();
   });
+
   $('main').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-set]'); if (!b) return;
-    var c = b.closest('.card');
-    decidir(c.getAttribute('data-id'), b.getAttribute('data-set'), Array.prototype.slice.call(c.querySelectorAll('button')));
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var c = b.closest('.oferta');
+    var id = c.getAttribute('data-id');
+    var o = ofertas.filter(function (x) { return x.id === id; })[0];
+    var botoes = Array.prototype.slice.call(c.querySelectorAll('button'));
+    switch (b.getAttribute('data-act')) {
+      case 'sim': etapa[id] = 'escolher'; render(); break;
+      case 'agendar': etapa[id] = 'agendar'; render(); break;
+      case 'cancelar': delete etapa[id]; render(); break;
+      case 'nao': salvar(o, 'nao', '', botoes); break;
+      case 'agora': salvar(o, 'sim', 'agora', botoes); break;
+      case 'voltar': salvar(o, 'pendente', '', botoes); break;
+      case 'confirmar':
+        var dia = c.querySelector('input[name=dia]').value, hora = c.querySelector('input[name=hora]').value;
+        var err = c.querySelector('.err');
+        var quando = dia + ' ' + hora;
+        if (!dia || !hora) { err.textContent = 'Informe o dia e a hora.'; err.hidden = false; return; }
+        if (quando < agoraLocal()) { err.textContent = 'Esse horário já passou.'; err.hidden = false; return; }
+        salvar(o, 'sim', quando, botoes);
+        break;
+    }
   });
+
   $('refresh').addEventListener('click', carregar);
   carregar();
 })();

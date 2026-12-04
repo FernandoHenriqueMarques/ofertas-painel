@@ -2,7 +2,8 @@
  * API do Painel de Ofertas (POC) — Google Apps Script vinculado à planilha.
  *
  * GET  ?action=list                      → { ok, ofertas: [...] }
- * POST { token, id, status }             → { ok, oferta }   (status: sim | nao | pendente)
+ * POST { token, id, status, agendado_para? } → { ok, oferta }   (status: sim | nao | pendente)
+ *      status "sim" exige agendado_para "yyyy-MM-dd HH:mm" (horário de Fortaleza) ou "agora".
  *
  * O POST é enviado como text/plain pelo site para evitar preflight CORS.
  * Chave de acesso: Propriedades do projeto → TOKEN (se vazia, não exige chave).
@@ -31,19 +32,31 @@ function doPost(e) {
 
     if (STATUS_VALIDOS.indexOf(body.status) < 0) return json_({ ok: false, erro: 'status_invalido' });
 
+    var agora = Utilities.formatDate(new Date(), 'America/Fortaleza', 'yyyy-MM-dd HH:mm');
+    var agendado = '';
+    if (body.status === 'sim') {
+      agendado = body.agendado_para === 'agora' ? agora : String(body.agendado_para || '');
+      if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(agendado)) return json_({ ok: false, erro: 'agendamento_invalido' });
+      if (agendado < agora) return json_({ ok: false, erro: 'agendamento_no_passado' });
+    }
+
     var sh = SpreadsheetApp.getActive().getSheetByName(ABA);
     var dados = sh.getDataRange().getDisplayValues();
     var cab = dados[0];
-    var cId = cab.indexOf('id'), cStatus = cab.indexOf('status'), cDecidido = cab.indexOf('decidido_em');
+    var col = function (nome) { return cab.indexOf(nome); };
 
     for (var i = 1; i < dados.length; i++) {
-      if (dados[i][cId] === String(body.id)) {
-        var quando = body.status === 'pendente' ? '' :
-          Utilities.formatDate(new Date(), 'America/Fortaleza', 'yyyy-MM-dd HH:mm');
-        sh.getRange(i + 1, cStatus + 1).setValue(body.status);
-        sh.getRange(i + 1, cDecidido + 1).setValue(quando);
-        dados[i][cStatus] = body.status;
-        dados[i][cDecidido] = quando;
+      if (dados[i][col('id')] === String(body.id)) {
+        if (dados[i][col('publicado_em')]) return json_({ ok: false, erro: 'oferta_ja_publicada' });
+        var mudancas = {
+          status: body.status,
+          decidido_em: body.status === 'pendente' ? '' : agora,
+          agendado_para: agendado
+        };
+        for (var nome in mudancas) {
+          sh.getRange(i + 1, col(nome) + 1).setValue(mudancas[nome]);
+          dados[i][col(nome)] = mudancas[nome];
+        }
         return json_({ ok: true, oferta: linhaParaObjeto_(cab, dados[i]) });
       }
     }

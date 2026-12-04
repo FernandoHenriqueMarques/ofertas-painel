@@ -8,9 +8,12 @@ Painel web pra decidir **Sim / Não** nas ofertas antes de publicar no WhatsApp.
 
 ## Colunas da aba `ofertas`
 
-`id, criado_em, status, decidido_em, produto, vendedor, loja_oficial, estrelas, vendas, preco_pix, preco_anterior, desconto_pct, parcelamento, preco_cupom, frete, link, imagem, publicado_em`
+`id, criado_em, status, decidido_em, produto, vendedor, loja_oficial, estrelas, vendas, preco_pix, preco_anterior, desconto_pct, parcelamento, preco_cupom, frete, link, imagem, publicado_em, agendado_para, mensagem`
 
 - `status`: `pendente` | `sim` | `nao`
+- `agendado_para`: `yyyy-MM-dd HH:mm` (Fortaleza). "Enviar agora" grava o horário da decisão.
+- `mensagem`: texto exato que vai pro WhatsApp (o painel mostra igual ao WhatsApp)
+- `publicado_em`: preenchido por quem publica (MAC MINI SERVER); oferta publicada não muda mais
 - Formate as colunas como **texto simples** (em pt-BR, o Sheets converte `4.9` em data).
 
 ## Implantar a API (uma vez)
