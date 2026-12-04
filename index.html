@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel de Ofertas</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1c1b18; --muted: #6d6a62; --line: #e6e3db;
+    --yes: #0f8a4b; --yes-bg: #e5f4ec; --no: #c23b2a; --no-bg: #fbe9e6;
+    --accent: #f5c400; --chip: #f0ede5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141412; --card: #1e1d1a; --ink: #f0eee8; --muted: #a29e93; --line: #2f2d29;
+      --yes: #4cc488; --yes-bg: #173225; --no: #f07b6b; --no-bg: #3a1c17; --chip: #2a2925;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg);
+    border-bottom: 1px solid var(--line); padding: 14px 16px 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  h1 .tag { background: var(--accent); color: #1c1b18; font-size: 11px; font-weight: 700;
+    padding: 2px 6px; border-radius: 4px; letter-spacing: .04em; }
+  .icon-btn { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 8px;
+    padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  nav { display: flex; max-width: 720px; margin: 10px auto 0; }
+  nav button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted);
+    padding: 10px 4px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  nav button.on { color: var(--ink); border-bottom-color: var(--ink); }
+  nav .n { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px;
+    background: var(--chip); font-size: 12px; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .msg { color: var(--muted); text-align: center; padding: 40px 8px; }
+  .banner { background: var(--chip); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
+  .row { display: flex; gap: 14px; padding: 14px; }
+  .img { width: 112px; height: 112px; flex: none; border-radius: 10px; background: #fff; object-fit: contain; border: 1px solid var(--line); }
+  .info { min-width: 0; flex: 1; }
+  .title { font-weight: 650; font-size: 16px; margin: 0 0 4px; }
+  .seller { color: var(--muted); font-size: 13px; }
+  .seller b { color: var(--ink); }
+  .meta { font-size: 13px; margin-top: 4px; }
+  .old { color: var(--muted); text-decoration: line-through; font-size: 13px; margin-top: 8px; }
+  .price { font-size: 22px; font-weight: 750; }
+  .off { color: var(--yes); font-weight: 700; font-size: 13px; margin-left: 6px; }
+  .extra { color: var(--muted); font-size: 13px; }
+  .foot { border-top: 1px solid var(--line); padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .foot a { color: var(--ink); font-size: 13px; }
+  .when { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .actions { display: flex; gap: 10px; padding: 0 14px 14px; }
+  .actions button { flex: 1; border: 0; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .yes { background: var(--yes); color: #fff; }
+  .no { background: var(--no-bg); color: var(--no); }
+  .undo { background: var(--chip); color: var(--ink); font-weight: 600 !important; }
+  .actions button:disabled { opacity: .5; cursor: wait; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .badge.sim { background: var(--yes-bg); color: var(--yes); }
+  .badge.nao { background: var(--no-bg); color: var(--no); }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); }
+  .toast.show { opacity: 1; }
+  @media (max-width: 420px) { .img { width: 88px; height: 88px; } .price { font-size: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Painel de Ofertas <span class="tag">POC</span></h1>
+    <button class="icon-btn" id="refresh" title="Atualizar">↻ Atualizar</button>
+  </div>
+  <nav id="tabs">
+    <button data-tab="pendente" class="on">Pendentes <span class="n" id="n-pendente">0</span></button>
+    <button data-tab="sim">Sim <span class="n" id="n-sim">0</span></button>
+    <button data-tab="nao">Não <span class="n" id="n-nao">0</span></button>
+  </nav>
+</header>
+<main id="main"><p class="msg">Carregando…</p></main>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  var API = (window.PAINEL_CONFIG && window.PAINEL_CONFIG.API_URL) || '';
+  var EXEMPLO = [{
+    id: 'exemplo', status: 'pendente', decidido_em: '', produto: 'Jogo de Jantar 10 Peças Ryo Maresia',
+    vendedor: 'Oxford', loja_oficial: 'sim', estrelas: '4.9', vendas: '+1000', preco_pix: '254.91',
+    preco_anterior: '329.89', desconto_pct: '22', parcelamento: 'R$ 299,90 em 6x sem juros',
+    preco_cupom: '237.91', frete: 'Frete grátis', link: 'https://meli.la/1Vs4Y8F',
+    imagem: 'https://http2.mlstatic.com/D_NQ_NP_956800-MLA105087248712_012026-P.webp'
+  }];
+  var ofertas = [];
+  var aba = 'pendente';
+  try { aba = localStorage.getItem('painel_aba') || 'pendente'; } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function brl(v) {
+    if (v === '' || v == null) return '';
+    var n = Number(String(v).replace(/[^\d.,-]/g, '').replace(',', '.'));
+    return isNaN(n) ? String(v) : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : '#'; }
+  function toast(t) {
+    var el = $('toast'); el.textContent = t; el.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+  function getToken() { try { return localStorage.getItem('painel_token') || ''; } catch (e) { return ''; } }
+  function setToken(t) { try { localStorage.setItem('painel_token', t); } catch (e) {} }
+
+  function card(o) {
+    var vendas = String(o.vendas || '');
+    if (vendas && vendas.charAt(0) !== '+') vendas = '+' + vendas;
+    var h = '<article class="card" data-id="' + esc(o.id) + '"><div class="row">' +
+      '<img class="img" loading="lazy" alt="" src="' + esc(safeUrl(o.imagem)) + '">' +
+      '<div class="info"><p class="title">' + esc(o.produto) + '</p>' +
+      '<div class="seller">Vendido por <b>' + esc(o.vendedor || '—') + '</b>' +
+        (o.loja_oficial === 'sim' ? ' · Loja oficial ✅' : '') + '</div>' +
+      '<div class="meta">⭐ ' + esc(o.estrelas || '—') + (vendas ? ' · ' + esc(vendas) + ' vendidos' : '') + '</div>' +
+      (o.preco_anterior ? '<div class="old">' + brl(o.preco_anterior) + '</div>' : '') +
+      '<div><span class="price">' + brl(o.preco_pix) + '</span><span class="extra"> no Pix</span>' +
+        (o.desconto_pct ? '<span class="off">' + esc(o.desconto_pct) + '% OFF</span>' : '') + '</div>' +
+      (o.parcelamento ? '<div class="extra">💳 ou ' + esc(o.parcelamento) + '</div>' : '') +
+      (o.preco_cupom ? '<div class="extra">🎟️ ' + brl(o.preco_cupom) + ' com cupom</div>' : '') +
+      (o.frete ? '<div class="extra">🚚 ' + esc(o.frete) + '</div>' : '') +
+      '</div></div>' +
+      '<div class="foot"><a href="' + esc(safeUrl(o.link)) + '" target="_blank" rel="noopener">Abrir no Mercado Livre ↗</a>' +
+        (o.status !== 'pendente' ? '<span class="badge ' + esc(o.status) + '">' + (o.status === 'sim' ? 'SIM' : 'NÃO') + '</span>' : '') +
+        (o.decidido_em ? '<span class="when">' + esc(o.decidido_em) + '</span>' : '') + '</div>';
+    if (o.status === 'pendente') {
+      h += '<div class="actions"><button class="no" data-set="nao">✕ Não</button><button class="yes" data-set="sim">✓ Sim</button></div>';
+    } else {
+      h += '<div class="actions"><button class="undo" data-set="pendente">Voltar para pendentes</button></div>';
+    }
+    return h + '</article>';
+  }
+
+  function render() {
+    ['pendente', 'sim', 'nao'].forEach(function (s) {
+      $('n-' + s).textContent = ofertas.filter(function (o) { return o.status === s; }).length;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === aba);
+    });
+    var lista = ofertas.filter(function (o) { return o.status === aba; });
+    var html = API ? '' : '<div class="banner">Modo demonstração: a API do Apps Script ainda não foi configurada em <code>config.js</code>. As decisões não são salvas.</div>';
+    html += lista.length ? lista.map(card).join('') :
+      '<p class="msg">' + (aba === 'pendente' ? 'Nenhuma oferta esperando decisão 🎉' : 'Nada por aqui ainda.') + '</p>';
+    $('main').innerHTML = html;
+  }
+
+  function carregar() {
+    if (!API) { ofertas = EXEMPLO.slice(); render(); return; }
+    $('main').innerHTML = '<p class="msg">Carregando…</p>';
+    fetch(API + '?action=list&_=' + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw new Error(d.erro || 'erro');
+        ofertas = d.ofertas; render();
+      })
+      .catch(function (e) { $('main').innerHTML = '<p class="msg">Não consegui carregar as ofertas (' + esc(e.message) + ').</p>'; });
+  }
+
+  function decidir(id, status, btns) {
+    var o = ofertas.filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    if (!API) {
+      o.status = status; o.decidido_em = status === 'pendente' ? '' : new Date().toLocaleString('pt-BR');
+      render(); toast('Demonstração: decisão não foi salva'); return;
+    }
+    btns.forEach(function (b) { b.disabled = true; });
+    var enviar = function (token) {
+      return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ token: token, id: id, status: status }) }).then(function (r) { return r.json(); });
+    };
+    enviar(getToken()).then(function (d) {
+      if (d.erro === 'chave_invalida') {
+        var t = prompt('Chave de acesso do painel:');
+        if (!t) throw new Error('sem chave');
+        setToken(t.trim());
+        return enviar(t.trim());
+      }
+      return d;
+    }).then(function (d) {
+      if (!d.ok) throw new Error(d.erro || 'erro');
+      for (var k in d.oferta) o[k] = d.oferta[k];
+      render();
+      toast(status === 'sim' ? '✓ Marcada como SIM' : status === 'nao' ? '✕ Marcada como NÃO' : 'Voltou para pendentes');
+    }).catch(function (e) {
+      btns.forEach(function (b) { b.disabled = false; });
+      toast('Não salvou: ' + e.message);
+    });
+  }
+
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    aba = b.getAttribute('data-tab');
+    try { localStorage.setItem('painel_aba', aba); } catch (er) {}
+    render();
+  });
+  $('main').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-set]'); if (!b) return;
+    var c = b.closest('.card');
+    decidir(c.getAttribute('data-id'), b.getAttribute('data-set'), Array.prototype.slice.call(c.querySelectorAll('button')));
+  });
+  $('refresh').addEventListener('click', carregar);
+  carregar();
+})();
+</script>
+</body>
+</html>
